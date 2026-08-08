@@ -17,7 +17,7 @@ function Auth({ onLoginSuccess }) {
     const endpoint = view === 'signup' ? '/api/signup' : '/api/login'
 
     try {
-      const response = await fetch(`http://127.0.0.1:5000${endpoint}`, {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}${endpoint}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password })
@@ -48,7 +48,7 @@ function Auth({ onLoginSuccess }) {
     setLoading(true)
 
     try {
-      const response = await fetch('http://127.0.0.1:5000/api/forgot-password', {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/forgot-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email })
@@ -77,7 +77,7 @@ function Auth({ onLoginSuccess }) {
     setLoading(true)
 
     try {
-      const response = await fetch('http://127.0.0.1:5000/api/reset-password', {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/reset-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, otp_code: otpCode, new_password: newPassword })

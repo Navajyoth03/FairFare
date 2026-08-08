@@ -68,7 +68,7 @@ function App() {
   }
 
   const fetchRecentLocations = () => {
-    fetch('http://127.0.0.1:5000/api/recent-locations', {
+    fetch(`${import.meta.env.VITE_API_URL}/api/recent-locations`, {
       headers: { 'Authorization': `Bearer ${token}` }
     })
       .then(res => res.json())
@@ -94,7 +94,7 @@ function App() {
       return
     }
 
-    const response = await fetch('http://127.0.0.1:5000/api/search-fares', {
+    const response = await fetch(`${import.meta.env.VITE_API_URL}/api/search-fares`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -137,12 +137,12 @@ function App() {
     }
     setFareCache({})
     setRouteGeometry(null)
-    performSearch(mode,true)
+    performSearch(mode, true)
   }
 
   const handleAskAi = async () => {
     setLoadingAi(true)
-    const response = await fetch('http://127.0.0.1:5000/api/recommend', {
+    const response = await fetch(`${import.meta.env.VITE_API_URL}/api/recommend`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -161,7 +161,7 @@ function App() {
     setCurrentView('history')
     setShowSidebar(false)
 
-    fetch('http://127.0.0.1:5000/api/search-history', {
+    fetch(`${import.meta.env.VITE_API_URL}/api/search-history`, {
       headers: { 'Authorization': `Bearer ${token}` }
     })
       .then(res => res.json())
@@ -187,7 +187,7 @@ function App() {
       return
     }
 
-    const response = await fetch('http://127.0.0.1:5000/api/update-username', {
+    const response = await fetch(`${import.meta.env.VITE_API_URL}/api/update-username`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -281,11 +281,11 @@ function App() {
             </div>
           ) : (
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontWeight: 'bold', wordBreak: 'break-all',color: '#2DD4CF' }}>{username}</span>
+              <span style={{ fontWeight: 'bold', wordBreak: 'break-all', color: '#2DD4CF' }}>{username}</span>
               <span onClick={startEditingUsername} style={{ cursor: 'pointer', marginLeft: '8px' }}>✏️</span>
             </div>
           )}
-          <p style={{ fontSize: '12px',color: '#2DD4CF', wordBreak: 'break-all', marginTop: '4px' }}>
+          <p style={{ fontSize: '12px', color: '#2DD4CF', wordBreak: 'break-all', marginTop: '4px' }}>
             {userEmail}
           </p>
         </div>
@@ -333,8 +333,8 @@ function App() {
 
       {currentView === 'home' && (
         <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap', maxWidth: '100%', overflowX: 'hidden' }}>
-          <div style={{flex: '0 0 0.0001%', display: 'flex'}} >
-          </div>  
+          <div style={{ flex: '0 0 0.0001%', display: 'flex' }} >
+          </div>
           {/* LEFT - 40% - pickup/drop + mode grid, all centered */}
           <div style={{ flex: '0 0 32%', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
             <div style={{ display: 'flex', gap: '10px', width: '100%', maxWidth: '340px', marginBottom: '16px' }}>
@@ -481,9 +481,9 @@ function App() {
 
           {/* RIGHT - 30% - map placeholder */}
           <div style={{ flex: '0 0 30%' }}>
-          <div style={{ flex: '0 0 30%', height: '400px',maxWidth: '97%',alignContent:'center', overflow: 'hidden' }}>
-            <Map token={token} routeGeometry={routeGeometry} />
-          </div>
+            <div style={{ flex: '0 0 30%', height: '400px', maxWidth: '97%', alignContent: 'center', overflow: 'hidden' }}>
+              <Map token={token} routeGeometry={routeGeometry} />
+            </div>
           </div>
         </div>
       )}

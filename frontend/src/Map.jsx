@@ -28,7 +28,7 @@ function Map({ token, routeGeometry }) {
   const [center, setCenter] = useState([12.9716, 77.5946])
 
   useEffect(() => {
-    fetch('http://127.0.0.1:5000/api/last-location', {
+    fetch(`${import.meta.env.VITE_API_URL}/api/last-location`, {
       headers: { 'Authorization': `Bearer ${token}` }
     })
       .then(res => res.json())
