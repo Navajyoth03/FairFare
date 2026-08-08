@@ -1,5 +1,7 @@
 # FairFare
 
+**Live demo**: (https://fair-fare-eta.vercel.app/)
+
 A ride-fare comparison platform that helps users compare prices and travel times across multiple ride categories (Bike, Auto, Cab Economy, Cab Premium) and simulated ride-hailing services, with an AI-powered assistant that recommends the best option based on natural-language preferences.
 
 ## Overview
