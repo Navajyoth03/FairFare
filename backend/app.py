@@ -104,28 +104,101 @@ def home():
 
 # ---------------- AUTH ROUTES ----------------
 
-@app.route("/api/signup", methods=["POST"])
-def signup():
+@app.route("/api/signup/request-otp", methods=["POST"])
+def signup_request_otp():
     data = request.get_json()
     email = data.get("email")
+
+    if not email:
+        return jsonify({"error": "Email is required"}), 400
+
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute("SELECT id FROM users WHERE email = %s", (email,))
+    existing_user = cur.fetchone()
+
+    if existing_user:
+        cur.close()
+        conn.close()
+        return jsonify({"error": "An account with this email already exists"}), 409
+
+    otp_code = str(random.randint(100000, 999999))
+    expires_at = datetime.datetime.utcnow() + datetime.timedelta(minutes=10)
+
+    cur.execute(
+        "INSERT INTO signup_otps (email, otp_code, expires_at) VALUES (%s, %s, %s)",
+        (email, otp_code, expires_at)
+    )
+    conn.commit()
+    cur.close()
+    conn.close()
+
+    try:
+        msg = MIMEText(f"Your FairFare signup verification code is: {otp_code}\nThis code expires in 10 minutes.")
+        msg["Subject"] = "FairFare Signup Verification Code"
+        msg["From"] = os.getenv("EMAIL_ADDRESS")
+        msg["To"] = email
+
+        with smtplib.SMTP("smtp.gmail.com", 587) as server:
+            server.starttls()
+            server.login(os.getenv("EMAIL_ADDRESS"), os.getenv("EMAIL_APP_PASSWORD"))
+            server.send_message(msg)
+    except Exception as e:
+        return jsonify({"error": "Failed to send verification email"}), 500
+
+    return jsonify({"message": "Verification code sent"}), 200
+
+
+@app.route("/api/signup/verify", methods=["POST"])
+def signup_verify():
+    data = request.get_json()
+    email = data.get("email")
+    otp_code = data.get("otp_code")
     password = data.get("password")
 
-    if not email or not password:
-        return jsonify({"error": "Email and password are required"}), 400
+    if not email or not otp_code or not password:
+        return jsonify({"error": "Email, code, and password are required"}), 400
 
     if len(password) < 6:
         return jsonify({"error": "Password must be at least 6 characters"}), 400
 
-    password_hash = bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt())
-
     conn = get_db_connection()
     cur = conn.cursor()
+
+    cur.execute(
+        """SELECT id, expires_at, used FROM signup_otps
+           WHERE email = %s AND otp_code = %s
+           ORDER BY id DESC LIMIT 1""",
+        (email, otp_code)
+    )
+    otp_row = cur.fetchone()
+
+    if not otp_row:
+        cur.close()
+        conn.close()
+        return jsonify({"error": "Invalid verification code"}), 400
+
+    otp_id, expires_at, used = otp_row
+
+    if used:
+        cur.close()
+        conn.close()
+        return jsonify({"error": "This code has already been used"}), 400
+
+    if datetime.datetime.utcnow() > expires_at:
+        cur.close()
+        conn.close()
+        return jsonify({"error": "This code has expired"}), 400
+
+    password_hash = bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt())
+
     try:
         cur.execute(
             "INSERT INTO users (email, password_hash, username) VALUES (%s, %s, %s) RETURNING id",
             (email, password_hash.decode("utf-8"), email)
         )
         user_id = cur.fetchone()[0]
+        cur.execute("UPDATE signup_otps SET used = TRUE WHERE id = %s", (otp_id,))
         conn.commit()
     except psycopg2.errors.UniqueViolation:
         conn.rollback()
