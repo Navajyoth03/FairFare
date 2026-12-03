@@ -33,7 +33,9 @@ function Map({ token, routeGeometry }) {
     })
       .then(res => res.json())
       .then(data => {
-        setCenter([data.lat, data.lon])
+        if (data && data.lat != null && data.lon != null) {
+          setCenter([data.lat, data.lon])
+        }
       })
   }, [token])
 
@@ -60,7 +62,7 @@ function Map({ token, routeGeometry }) {
         <>
           <Marker position={routeCoords[0]} />
           <Marker position={routeCoords[routeCoords.length - 1]} />
-          <Polyline positions={routeCoords} color="#4f46e5" weight={4} />
+          <Polyline positions={routeCoords} color="#0D9488" weight={5} />
         </>
       )}
       <MapUpdater center={center} routeCoords={routeCoords} />
